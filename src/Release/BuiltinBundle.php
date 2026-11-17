@@ -40,7 +40,7 @@ final class BuiltinBundle
                 [
                     'type' => 'frontend',
                     'package' => $package,
-                    'command' => 'fe:build {{package}} --no-ansi',
+                    'command' => 'fe:build {{package}} --theme=all --no-ansi',
                 ],
                 [
                     'type' => 'app',
@@ -63,7 +63,7 @@ final class BuiltinBundle
             $build[] = [
                 'type' => 'frontend',
                 'package' => $package,
-                'command' => 'fe:build ' . $package . ' --no-ansi',
+                'command' => 'fe:build ' . $package . ' --theme=all --no-ansi',
             ];
             $build[] = [
                 'type' => 'app',
