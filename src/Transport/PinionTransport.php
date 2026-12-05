@@ -37,7 +37,10 @@ final class PinionTransport implements TransportInterface
 
         $token = (string) ($target['token'] ?? '');
         $size = (int) filesize($archivePath);
-        $chunkSize = (int) $this->config->get('chunk_size', 5 * 1024 * 1024);
+        $chunkSize = (int) $this->config->get('chunk_size', 1024 * 1024);
+        if ($chunkSize < 64 * 1024) {
+            $chunkSize = 1024 * 1024;
+        }
         $filename = basename($archivePath);
 
         PushProgress::arrow($filename . ' (' . $this->formatBytes($size) . ') via Pinion');
@@ -55,6 +58,11 @@ final class PinionTransport implements TransportInterface
         $uploadId = $this->uploadIdFromInit($init);
         if ($uploadId === '') {
             throw new PinrollException('Pinion init failed — no upload id returned.');
+        }
+
+        $negotiatedChunkSize = $this->chunkSizeFromInit($init);
+        if ($negotiatedChunkSize > 0) {
+            $chunkSize = min($chunkSize, $negotiatedChunkSize);
         }
 
         $handle = fopen($archivePath, 'rb');
@@ -115,6 +123,35 @@ final class PinionTransport implements TransportInterface
         }
 
         return '';
+    }
+
+    /**
+     * @param array<string, mixed> $init
+     */
+    private function chunkSizeFromInit(array $init): int
+    {
+        $queue = [$init];
+        while ($queue !== []) {
+            $node = array_shift($queue);
+            if (!is_array($node)) {
+                continue;
+            }
+
+            if (isset($node['chunk_size']) && is_numeric($node['chunk_size'])) {
+                $val = (int) $node['chunk_size'];
+                if ($val > 0) {
+                    return $val;
+                }
+            }
+
+            foreach (['data', 'session'] as $nest) {
+                if (isset($node[$nest]) && is_array($node[$nest])) {
+                    $queue[] = $node[$nest];
+                }
+            }
+        }
+
+        return 0;
     }
 
     private function uploadChunk(string $baseUrl, string $uploadId, int $index, string $chunk, string $token): void

@@ -27,7 +27,7 @@ return [
     /** Fallback transport when a host omits `via`: ftp | ssh | pinion | local. */
     'default_transport' => 'pinion',
     /** Pinion HTTP upload chunk size in bytes (default 5 MiB). */
-    'chunk_size' => 5 * 1024 * 1024,
+    'chunk_size' => 1024 * 1024,
 
     /** Host used when CLI omits the name. */
     'default_host' => 'production',
