@@ -97,8 +97,10 @@ final class HostTransport
             $resolved['web_path'] = $host['web_path'];
         }
 
-        foreach (['apps', 'rules', 'hooks', 'keep', 'store', 'auto_clean'] as $key) {
-            if (isset($host[$key])) {
+        foreach (['apps', 'rules', 'hooks', 'keep', 'store', 'auto_clean', 'chunk_size'] as $key) {
+            if (isset($block[$key])) {
+                $resolved[$key] = $block[$key];
+            } elseif (isset($host[$key])) {
                 $resolved[$key] = $host[$key];
             }
         }
